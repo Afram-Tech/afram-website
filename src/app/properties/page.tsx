@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 
 import { SecBadge } from "@/components/ui/SecBadge";
-import { getAllProperties, type Property } from "@/features/landing/data/properties";
-import { PropertyCard } from "@/features/landing/PropertyCard";
+import { getAllProperties } from "@/features/landing/data/properties";
+// import { PropertyCard } from "@/features/landing/PropertyCard";
+import { ComingSoonBanner } from "@/features/properties/ComingSoonBanner";
 import { PropertiesBrowser } from "@/features/properties/PropertiesBrowser";
 import { buildMetadata } from "@/lib/seo";
 
@@ -14,29 +15,47 @@ export const metadata: Metadata = buildMetadata({
   path: "/properties",
 });
 
+/* LISTINGS PAUSED: the filters and search stay, but no properties show —
+   the Coming soon banner stands in for them. The listings are still loaded
+   so the filter options and location counts are real. To bring them back,
+   drop `showListings={false}` and the banner, and restore the commented
+   PropertyCard import and PropertiesBrowserFallback below (as the Suspense
+   fallback). */
+
+/** Holds the filter panel's place while the browser loads (it reads the URL
+ *  via useSearchParams, which needs a Suspense boundary). */
+function FiltersFallback() {
+  return (
+    <div
+      className="border-ink-100 shadow-card h-[316px] rounded-[20px] border bg-white md:h-[166px] lg:h-[106px]"
+      aria-hidden="true"
+    />
+  );
+}
+
 /** PropertiesBrowser reads the URL (region/city/area) via useSearchParams,
  *  which needs a Suspense boundary, and everything inside it renders in the
  *  browser only. So the fallback, which is all the prerendered HTML holds,
  *  lists the real listings: a search engine reading it finds a link to every
  *  property. Its spacing mirrors the browser's so the swap doesn't jump. */
-function PropertiesBrowserFallback({ properties }: { properties: Property[] }) {
-  return (
-    <div>
-      <div
-        className="border-ink-100 shadow-card h-[316px] rounded-[20px] border bg-white md:h-[166px] lg:h-[106px]"
-        aria-hidden="true"
-      />
-      <div className="mt-6 h-10" aria-hidden="true" />
-      <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {properties.map((property) => (
-          <div key={property.slug} className="flex [&>article]:w-full">
-            <PropertyCard property={property} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-}
+// function PropertiesBrowserFallback({ properties }: { properties: Property[] }) {
+//   return (
+//     <div>
+//       <div
+//         className="border-ink-100 shadow-card h-[316px] rounded-[20px] border bg-white md:h-[166px] lg:h-[106px]"
+//         aria-hidden="true"
+//       />
+//       <div className="mt-6 h-10" aria-hidden="true" />
+//       <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+//         {properties.map((property) => (
+//           <div key={property.slug} className="flex [&>article]:w-full">
+//             <PropertyCard property={property} />
+//           </div>
+//         ))}
+//       </div>
+//     </div>
+//   );
+// }
 
 export default async function PropertiesPage() {
   const allProperties = await getAllProperties();
@@ -53,9 +72,10 @@ export default async function PropertiesPage() {
           </p>
         </div>
 
-        <Suspense fallback={<PropertiesBrowserFallback properties={allProperties} />}>
-          <PropertiesBrowser properties={allProperties} />
+        <Suspense fallback={<FiltersFallback />}>
+          <PropertiesBrowser properties={allProperties} showListings={false} />
         </Suspense>
+        <ComingSoonBanner className="mt-8 sm:mt-10" />
       </div>
     </section>
   );
