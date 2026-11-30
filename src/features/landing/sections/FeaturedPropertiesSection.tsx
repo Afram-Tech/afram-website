@@ -1,11 +1,12 @@
 import { ArrowRight } from "lucide-react";
 import Link from "next/link";
 
-import { Reveal } from "@/components/ui/Reveal";
+// import { Reveal } from "@/components/ui/Reveal";
 import { Section } from "@/components/ui/Section";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { getFeaturedProperties } from "@/features/landing/data/properties";
-import { PropertyCard } from "@/features/landing/PropertyCard";
+// import { getFeaturedProperties } from "@/features/landing/data/properties";
+// import { PropertyCard } from "@/features/landing/PropertyCard";
+import { ComingSoonBanner } from "@/features/properties/ComingSoonBanner";
 
 interface FeaturedPropertiesSectionProps {
   heading?: string;
@@ -14,14 +15,18 @@ interface FeaturedPropertiesSectionProps {
   ctaLink?: string;
 }
 
+/* LISTINGS PAUSED: the featured cards are commented out for now and the
+   Coming soon banner stands in for them (as on /properties). To bring them
+   back, restore the commented imports, the fetch and the grid, and drop the
+   banner. */
 export async function FeaturedPropertiesSection({
   heading,
   subheading,
   ctaLabel,
   ctaLink,
 }: FeaturedPropertiesSectionProps = {}) {
-  const properties = await getFeaturedProperties(6);
-  if (properties.length === 0) return null;
+  // const properties = await getFeaturedProperties(6);
+  // if (properties.length === 0) return null;
 
   return (
     <Section id="properties">
@@ -46,13 +51,14 @@ export async function FeaturedPropertiesSection({
         </Link>
       </div>
 
-      <div className="mt-8 grid gap-6 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
+      {/* <div className="mt-8 grid gap-6 sm:mt-10 sm:grid-cols-2 lg:grid-cols-3">
         {properties.map((property, index) => (
           <Reveal key={property.slug} delay={(index % 3) * 0.06} className="flex">
             <PropertyCard property={property} className="w-full" />
           </Reveal>
         ))}
-      </div>
+      </div> */}
+      <ComingSoonBanner headingLevel="h3" className="mt-8 sm:mt-10" />
     </Section>
   );
 }
