@@ -153,7 +153,15 @@ const selectCls =
 const pillCls =
   "inline-flex h-10 items-center gap-2 rounded-full border border-ink-100 bg-white px-4 shadow-secondary transition-colors hover:border-ink-200";
 
-export function PropertiesBrowser({ properties }: { properties: Property[] }) {
+export function PropertiesBrowser({
+  properties,
+  showListings = true,
+}: {
+  properties: Property[];
+  /** false while listings are paused: only the filter panel (with search)
+   *  shows; the count, sort, view toggle and cards are left out. */
+  showListings?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -527,6 +535,15 @@ export function PropertiesBrowser({ properties }: { properties: Property[] }) {
           </div>
         </div>
 
+        {locationPicker}
+      </div>
+    );
+  }
+
+  if (!showListings) {
+    return (
+      <div>
+        {filterForm}
         {locationPicker}
       </div>
     );
