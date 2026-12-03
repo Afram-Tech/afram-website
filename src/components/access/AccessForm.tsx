@@ -12,6 +12,7 @@ import {
 } from "@/features/access/request-access";
 import type { AccessRole } from "@/features/access/roles";
 import { useRequestAccess } from "@/hooks/data";
+import { track } from "@/lib/analytics/track";
 
 import { AccessReceived } from "./AccessReceived";
 import { FormField, fieldClass } from "./FormField";
@@ -46,6 +47,7 @@ export function AccessForm({ role, onRoleChange, onDone }: AccessFormProps) {
     try {
       const { data } = await requestAccess({ variables: { input: request.input } });
       if (!data?.requestAccess.success) return SEND_FAILED;
+      track("request_access_submit", { role: request.role });
       return { status: "received", email: request.email, role: request.role };
     } catch {
       return SEND_FAILED;

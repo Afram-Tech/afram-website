@@ -97,6 +97,38 @@ sent with `gtag("consent", "update", …)`. Banner categories map to Google's ty
 Functional &rarr; `functionality_storage`, `personalization_storage`. In GTM, configure tags to
 require the matching consent (or rely on Google tags' built-in consent checks).
 
+### Analytics events
+
+Besides page views, the site pushes these events to the GTM `dataLayer`. They are defined in one
+place, `src/lib/analytics/events.ts`, and sent with `track()` (`src/lib/analytics/track.ts`).
+Without `NEXT_PUBLIC_GTM_ID`, nothing is sent. Events never carry personal data.
+
+| Event                    | When                                                  | Fields                                  |
+| ------------------------ | ----------------------------------------------------- | --------------------------------------- |
+| `request_access_open`    | The Request access dialog opens                       | `role`                                  |
+| `request_access_submit`  | The API accepts a Request access form                 | `role`                                  |
+| `contact_form_submit`    | The contact / callback form is sent                   | `topic` (the dropdown choice)           |
+| `support_request_submit` | A help request is filed                               | —                                       |
+| `support_request_track`  | A visitor looks up a help request                     | `result`: `found`, `not_found`, `error` |
+| `contact_click`          | A phone, WhatsApp or email link is clicked (any page) | `method`: `phone`, `whatsapp`, `email`  |
+| `property_share`         | Share on a property page                              | `method`: `share_sheet`, `copy_link`    |
+| `verify_title_open`      | "Verify a title" opens from the nav                   | —                                       |
+
+**Adding or removing an event.** Add it to `events.ts` and call `track()` where it happens. To remove
+one, delete it from `events.ts` and the build fails at any call left behind. Update this table either
+way (a unit test checks every event is listed here).
+
+**In GTM**, one setup forwards every event to GA4, so new events need no container change:
+
+- Trigger: _Custom Event_, event name matches the regex
+  `^(request_access|contact|support_request|property|verify_title)_.*`, with "Use regex matching" on.
+- Tag: _Google Analytics: GA4 Event_. Set the event name to `{{Event}}`, and add the fields above
+  (`role`, `topic`, `result`, `method`) as event parameters, from _Data Layer Variables_ of the same
+  name.
+
+A removed event simply stops arriving. Its trigger never fires, and past data stays in GA4. Mark
+`request_access_submit` and `contact_form_submit` as key events (conversions) in GA4 if wanted.
+
 ### Caching and live CMS updates
 
 Three overrides in `open-next.config.ts` work together; OpenNext's defaults are all no-ops that

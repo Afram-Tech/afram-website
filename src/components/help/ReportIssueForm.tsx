@@ -15,6 +15,7 @@ import { useSubmitSupportRequest } from "@/hooks/data";
 import { cn } from "@/lib/utils";
 
 import { TURNSTILE_SITE_KEY, TurnstileCheck } from "./TurnstileCheck";
+import { track } from "@/lib/analytics/track";
 
 const INITIAL_STATE: ReportState = { status: "idle" };
 
@@ -39,6 +40,7 @@ export function ReportIssueForm({
     try {
       const { data } = await submitSupportRequest({ variables: { input: report.payload } });
       const reference = data?.submitSupportRequest.reference;
+      if (reference) track("support_request_submit");
       return reference ? { status: "sent", reference } : SEND_FAILED;
     } catch (error) {
       return refusal(error);
