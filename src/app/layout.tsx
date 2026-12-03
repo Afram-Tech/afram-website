@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { draftMode } from "next/headers";
+import Script from "next/script";
 import { VisualEditing } from "next-sanity/visual-editing";
 
 import { DisableDraftMode } from "@/components/DisableDraftMode";
@@ -13,6 +14,7 @@ import { siteConfig } from "@/config/site";
 import { ApolloProvider } from "@/graphql/ApolloProvider";
 import { getFooterContent } from "@/features/landing/data/footer";
 import { getNavigationContent } from "@/features/landing/data/navigation";
+import { getGtmId, gtmBootstrapScript } from "@/lib/gtm";
 import { buildOrganizationJsonLd } from "@/lib/seo";
 import { SanityLive } from "@/sanity/lib/live";
 
@@ -58,6 +60,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     getFooterContent(),
     draftMode(),
   ]);
+  const gtmId = getGtmId();
 
   return (
     <html lang="en-GH" className={`${brandFont.variable} h-full antialiased`}>
@@ -78,6 +81,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <RequestAccess />
           <CookieConsentBanner />
         </ApolloProvider>
+        {/* No <noscript> iframe: without JS the cookie choice can't be applied. */}
+        {gtmId && (
+          <Script id="gtm" strategy="afterInteractive">
+            {gtmBootstrapScript(gtmId)}
+          </Script>
+        )}
         <SanityLive />
         {isDraftMode && (
           <>
