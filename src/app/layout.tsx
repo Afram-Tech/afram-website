@@ -6,6 +6,7 @@ import { VisualEditing } from "next-sanity/visual-editing";
 
 import { DisableDraftMode } from "@/components/DisableDraftMode";
 import { RequestAccess } from "@/components/access/RequestAccess";
+import { ContactClickTracking } from "@/components/analytics/ContactClickTracking";
 import { CookieConsentBanner } from "@/components/shell/CookieConsent";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -83,9 +84,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </ApolloProvider>
         {/* No <noscript> iframe: without JS the cookie choice can't be applied. */}
         {gtmId && (
-          <Script id="gtm" strategy="afterInteractive">
-            {gtmBootstrapScript(gtmId)}
-          </Script>
+          <>
+            <Script id="gtm" strategy="afterInteractive">
+              {gtmBootstrapScript(gtmId)}
+            </Script>
+            <ContactClickTracking />
+          </>
         )}
         <SanityLive />
         {isDraftMode && (

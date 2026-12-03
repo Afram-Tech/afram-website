@@ -9,6 +9,7 @@ import {
 } from "@/features/contact/contact-message";
 import { useContactUs } from "@/hooks/data";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics/track";
 
 const SEND_FAILED = "We couldn’t send your message just now. Please try again in a moment.";
 
@@ -43,6 +44,8 @@ export function BookingWidget({
     try {
       const { data } = await contactUs({ variables: { input: message.input } });
       if (!data?.contactUs.success) return { status: "error", error: SEND_FAILED };
+      const topic = String(form.get("topic") ?? "");
+      track("contact_form_submit", { topic: topics.includes(topic) ? topic : "other" });
       return { status: "sent" };
     } catch {
       return { status: "error", error: SEND_FAILED };
