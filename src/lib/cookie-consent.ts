@@ -5,7 +5,8 @@
  * choice itself is stored in one, `afram_cookie_consent`, for a year.
  *
  * Anything that would set a non-essential cookie (analytics, ads) must check
- * `hasConsent(category)` first — see lib/track.ts. The Exchange carries the
+ * `hasConsent(category)` first. Google tags loaded through GTM follow the
+ * choice through Consent Mode — see lib/gtm.ts. The Exchange carries the
  * same rules (src/app/components/legal/cookieConsent.ts there).
  */
 
@@ -31,7 +32,8 @@ export const COOKIE_CATEGORIES: { id: CookieCategory | "essential"; label: strin
 export const ALL_ON: CookieChoices = { functional: true, performance: true, analytics: true, advertising: true };
 export const ALL_OFF: CookieChoices = { functional: false, performance: false, analytics: false, advertising: false };
 
-const NAME = "afram_cookie_consent";
+export const COOKIE_CONSENT_NAME = "afram_cookie_consent";
+const NAME = COOKIE_CONSENT_NAME;
 const YEAR = 60 * 60 * 24 * 365;
 const OPEN_EVENT = "afram:cookie-settings";
 
