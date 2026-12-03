@@ -12,6 +12,7 @@ import {
 import { AppHelpNote } from "@/components/help/AppHelpNote";
 import { useSupportRequestStatus } from "@/hooks/data";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics/track";
 
 const STEPS = ["Sent", "Team on it", "Sorted"] as const;
 const STATES: Record<RequestState, { label: string; done: number; tone: string }> = {
@@ -53,7 +54,11 @@ export function TrackRequest({
 
   const check = () => {
     if (!value.trim() || !email.trim()) return;
-    startTransition(async () => setResult(await lookUp()));
+    startTransition(async () => {
+      const found = await lookUp();
+      track("support_request_track", { result: found.status });
+      setResult(found);
+    });
   };
 
   return (
