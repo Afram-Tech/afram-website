@@ -14,6 +14,7 @@ import {
   type CookieCategory,
   type CookieChoices,
 } from "@/lib/cookie-consent";
+import { updateGoogleConsent } from "@/lib/gtm";
 import { cn } from "@/lib/utils";
 
 /**
@@ -48,6 +49,7 @@ export function CookieConsentBanner() {
 
   const decide = (c: CookieChoices) => {
     saveConsent(c);
+    updateGoogleConsent(c);
     setDecided(true);
     setReopened(false);
     setManaging(false);

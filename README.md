@@ -29,6 +29,7 @@ Sanity variables are set.
 | `NEXT_PUBLIC_SANITY_STUDIO_URL`     | No       | `http://localhost:5173/dashboard/cms`      | URL of the Sanity Studio (hosted in afram-dashboard), used by Visual Editing overlay links.        |
 | `NEXT_PUBLIC_SANITY_API_READ_TOKEN` | No\*     | —                                          | Server-only viewer token for draft mode / live preview. Never expose to the client.                |
 | `GRAPHQL_API_URL`                   | No       | `https://afram-core-staging.fly.dev/graph` | GraphQL endpoint for property listings (afram-core). Point at production when deploying.           |
+| `NEXT_PUBLIC_GTM_ID`                | No       | —                                          | Google Tag Manager container id (`GTM-XXXXXXX`). Unset, no GTM loads. Build-time: see below.       |
 
 \* Required for CMS-driven content and draft previews to work.
 
@@ -41,6 +42,7 @@ NEXT_PUBLIC_SANITY_DATASET=production
 NEXT_PUBLIC_SANITY_STUDIO_URL=http://localhost:5173/dashboard/cms
 NEXT_PUBLIC_SANITY_API_READ_TOKEN=your-viewer-token
 GRAPHQL_API_URL=https://afram-core-staging.fly.dev/graph
+# NEXT_PUBLIC_GTM_ID=GTM-XXXXXXX
 ```
 
 ## Scripts
@@ -80,6 +82,20 @@ yarn deploy    # build and deploy to Cloudflare
 
 Set the environment variables above as Worker vars/secrets too — `.env` and `.env.local` are not
 read in production.
+
+### Google Tag Manager
+
+Set `NEXT_PUBLIC_GTM_ID` to the container id to load GTM on every page. Next inlines `NEXT_PUBLIC_*`
+values at build time, so in Cloudflare set it under Workers &rarr; afram-website &rarr; Settings
+&rarr; Build &rarr; **Variables and secrets** (build variables), then redeploy. A runtime Worker var
+alone is not enough. Leave it unset for local development and previews.
+
+Tags respect the cookie banner through Google Consent Mode v2 (`src/lib/gtm.ts`): every consent
+type defaults to denied, a saved choice is applied before the container loads, and a new choice is
+sent with `gtag("consent", "update", …)`. Banner categories map to Google's types: Analytics &rarr;
+`analytics_storage`; Advertising &rarr; `ad_storage`, `ad_user_data`, `ad_personalization`;
+Functional &rarr; `functionality_storage`, `personalization_storage`. In GTM, configure tags to
+require the matching consent (or rely on Google tags' built-in consent checks).
 
 ### Caching and live CMS updates
 
