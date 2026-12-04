@@ -15,6 +15,8 @@
 import type { AccessRole } from "@/features/access/roles";
 
 export interface AnalyticsEvents {
+  /** A page, first load and each in-app navigation. See PageViewTracking. */
+  virtual_page_view: { page_path: string; page_location: string };
   /** The Request access dialog opened. */
   request_access_open: { role: AccessRole };
   /** The API accepted a Request access form. */
@@ -37,6 +39,7 @@ export type AnalyticsEventName = keyof AnalyticsEvents;
 
 /** Every event name, for tests and docs. Typed so it can't drift from the interface. */
 export const ANALYTICS_EVENT_NAMES = [
+  "virtual_page_view",
   "request_access_open",
   "request_access_submit",
   "contact_form_submit",
