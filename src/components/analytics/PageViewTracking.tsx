@@ -9,8 +9,9 @@ import { track } from "@/lib/analytics/track";
  * Sends `virtual_page_view` for every page, the first load included. Next
  * moves between pages without reloading, so the page view GTM sees on load is
  * the only one it would ever see. Query-string changes (filters on
- * /properties) aren't new pages and send nothing. See the README for the GTM
- * side: the GA4 tag must not send its own page view on load.
+ * /properties) aren't new pages and send nothing. In GTM the Google tag counts
+ * the first page of each load and the GA4 page_view tag skips this first
+ * event, so each page is counted once (README → GTM and GA4 setup).
  */
 export function PageViewTracking() {
   const pathname = usePathname();
