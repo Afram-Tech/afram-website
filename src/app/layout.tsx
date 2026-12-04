@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { Outfit } from "next/font/google";
 import { draftMode } from "next/headers";
-import Script from "next/script";
 import { VisualEditing } from "next-sanity/visual-editing";
 
 import { DisableDraftMode } from "@/components/DisableDraftMode";
 import { RequestAccess } from "@/components/access/RequestAccess";
 import { ContactClickTracking } from "@/components/analytics/ContactClickTracking";
+import { PageViewTracking } from "@/components/analytics/PageViewTracking";
 import { CookieConsentBanner } from "@/components/shell/CookieConsent";
 import { JsonLd } from "@/components/JsonLd";
 import { SiteFooter } from "@/components/layout/SiteFooter";
@@ -65,6 +65,15 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
   return (
     <html lang="en-GH" className={`${brandFont.variable} h-full antialiased`}>
+      <head>
+        {/* First thing in <head>, before the app hydrates: the consent defaults
+            are set before any tag loads, and the dataLayer exists before the
+            first track() call. No <noscript> iframe: without JS the cookie
+            choice can't be applied. */}
+        {gtmId && (
+          <script id="gtm" dangerouslySetInnerHTML={{ __html: gtmBootstrapScript(gtmId) }} />
+        )}
+      </head>
       <body className="text-ink-900 flex min-h-full flex-col bg-white">
         <ApolloProvider>
           <JsonLd data={buildOrganizationJsonLd()} />
@@ -82,12 +91,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <RequestAccess />
           <CookieConsentBanner />
         </ApolloProvider>
-        {/* No <noscript> iframe: without JS the cookie choice can't be applied. */}
         {gtmId && (
           <>
-            <Script id="gtm" strategy="afterInteractive">
-              {gtmBootstrapScript(gtmId)}
-            </Script>
+            <PageViewTracking />
             <ContactClickTracking />
           </>
         )}

@@ -105,6 +105,7 @@ Without `NEXT_PUBLIC_GTM_ID`, nothing is sent. Events never carry personal data.
 
 | Event                    | When                                                  | Fields                                  |
 | ------------------------ | ----------------------------------------------------- | --------------------------------------- |
+| `virtual_page_view`      | A page: first load and each in-app navigation         | `page_path`, `page_location`            |
 | `request_access_open`    | The Request access dialog opens                       | `role`                                  |
 | `request_access_submit`  | The API accepts a Request access form                 | `role`                                  |
 | `contact_form_submit`    | The contact / callback form is sent                   | `topic` (the dropdown choice)           |
@@ -125,6 +126,19 @@ way (a unit test checks every event is listed here).
 - Tag: _Google Analytics: GA4 Event_. Set the event name to `{{Event}}`, and add the fields above
   (`role`, `topic`, `result`, `method`) as event parameters, from _Data Layer Variables_ of the same
   name.
+
+**Page views.** Next changes pages without reloading, so GTM only ever sees the first one by
+itself. `virtual_page_view` is sent for every page instead; query-string changes (filters on
+`/properties`) don't count. It is deliberately outside the regex above. Send it to GA4 as
+`page_view` with its own _Custom Event_ trigger (`virtual_page_view`) and GA4 event tag, passing
+`page_location` and `page_path`. So the first page isn't counted twice, the Google tag that fires
+for this site must not send its own page view on load, and enhanced measurement's _Page changes
+based on browser history events_ must be off for its data stream. The GTM bootstrap runs first in
+`<head>`, so the consent defaults and the `dataLayer` are in place before any event.
+
+> The container `GTM-TCNHN58H` is also loaded by afram-web, which reports to the same GA4 property.
+> Scope this site's tags to its hostname (or give the site its own container), or those settings
+> change the app's page views too.
 
 A removed event simply stops arriving. Its trigger never fires, and past data stays in GA4. Mark
 `request_access_submit` and `contact_form_submit` as key events (conversions) in GA4 if wanted.
