@@ -119,29 +119,49 @@ Without `NEXT_PUBLIC_GTM_ID`, nothing is sent. Events never carry personal data.
 one, delete it from `events.ts` and the build fails at any call left behind. Update this table either
 way (a unit test checks every event is listed here).
 
-**In GTM**, one setup forwards every event to GA4, so new events need no container change:
+### GTM and GA4 setup (live)
 
-- Trigger: _Custom Event_, event name matches the regex
-  `^(request_access|contact|support_request|property|verify_title)_.*`, with "Use regex matching" on.
-- Tag: _Google Analytics: GA4 Event_. Set the event name to `{{Event}}`, and add the fields above
-  (`role`, `topic`, `result`, `method`) as event parameters, from _Data Layer Variables_ of the same
-  name.
+The container (`GTM-TCNHN58H`, account _Afram Technology_) sends to the GA4 property _Afram_
+(account _Merson Capital_), data stream **Afram website (afram.co)**, measurement ID
+`G-R61JER1J9K`. afram-web reports to the same property through its own stream (_Afram_,
+`G-YKJF9KQPEC`) and also loads this container, so **every trigger below only fires when
+`{{Page Hostname}}` matches `^(www\.)?afram\.co$`**. Keep that condition on anything new, or it
+fires on the app too.
 
-**Page views.** Next changes pages without reloading, so GTM only ever sees the first one by
-itself. `virtual_page_view` is sent for every page instead; query-string changes (filters on
-`/properties`) don't count. It is deliberately outside the regex above. Send it to GA4 as
-`page_view` with its own _Custom Event_ trigger (`virtual_page_view`) and GA4 event tag, passing
-`page_location` and `page_path`. So the first page isn't counted twice, the Google tag that fires
-for this site must not send its own page view on load, and enhanced measurement's _Page changes
-based on browser history events_ must be off for its data stream. The GTM bootstrap runs first in
-`<head>`, so the consent defaults and the `dataLayer` are in place before any event.
+| Tag                           | Fires on                                                                                       | Sends                                                                                |
+| ----------------------------- | ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Google tag - afram.co website | Initialization                                                                                 | The Google tag, with its own `page_view` for the first page of each load             |
+| GA4 - page_view (afram.co)    | Custom Event `virtual_page_view`, except the first one of each page load                       | `page_view` with `page_location`, for each in-app navigation                         |
+| GA4 - site actions (afram.co) | Custom Event matching `^(request_access\|contact\|support_request\|property\|verify_title)_.*` | The event under its own name (`{{Event}}`), with `role`, `topic`, `result`, `method` |
 
-> The container `GTM-TCNHN58H` is also loaded by afram-web, which reports to the same GA4 property.
-> Scope this site's tags to its hostname (or give the site its own container), or those settings
-> change the app's page views too.
+**Page views.** Next changes pages without reloading, so `virtual_page_view` is pushed for every
+page (query-string changes, such as filters on `/properties`, don't count). The Google tag always
+sends a page view for the page it loads on: `send_page_view = false` on the tag was tested and
+did not stop it. So GTM counts the first page through the Google tag and skips the first
+`virtual_page_view` of each load (the variable _JS - first virtual_page_view of load_ returns
+`true` for it). Result: one `page_view` per page, on a full load and on in-app navigation.
+Enhanced measurement's _Page changes based on browser history events_ is off for the stream, so
+history changes aren't counted a second time.
 
-A removed event simply stops arriving. Its trigger never fires, and past data stays in GA4. Mark
-`request_access_submit` and `contact_form_submit` as key events (conversions) in GA4 if wanted.
+**New events need no container change** if their name matches the site-actions regex. Register a
+field as a custom dimension in GA4 (Admin &rarr; Custom definitions) to report on it.
+
+**Leads.** A GA4 rule on the website stream (Admin &rarr; Events &rarr; Create event) records
+`generate_lead` whenever `request_access_submit` or `contact_form_submit` arrives, copying its
+fields. `generate_lead` is the key event for website leads; the two source events are deliberately
+not key events, so a lead isn't counted twice. They feed Reports &rarr; Business objectives &rarr;
+Generate leads. Qualified and converted leads (`qualify_lead`, `close_convert_lead`) happen in the
+app and are tracked in AFR-684.
+
+**Consent.** Google tags apply Consent Mode themselves: before a choice, GA4 gets cookieless pings
+only (`gcs=G100`); after Analytics is accepted, full hits (`G111`). Any non-Google tag added later
+must set _Consent Settings &rarr; Require additional consent_ (`analytics_storage` or
+`ad_storage`), or it fires regardless.
+
+**Checking it.** GTM's _Preview_ (Tag Assistant), or GA4 &rarr; Realtime. Brave's Shields block
+Google's scripts, so test in another browser or with Shields off.
+
+A removed event simply stops arriving. Its trigger never fires, and past data stays in GA4.
 
 ### Caching and live CMS updates
 
